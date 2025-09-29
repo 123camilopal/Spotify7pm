@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package proto;
+
+option go_package = "/proto";
+
+// ===========================
+// === Mensajes compartidos ===
+// ===========================
+
+message GeneroDTO {
+  int32 id = 1;
+  string nombre = 2;
+}
+
+message CancionDTO {
+  int32 id = 1;
+  string titulo = 2;
+  string artista = 3;
+  int32 anio = 4;
+  string duracion = 5;
+  string album = 6;
+  GeneroDTO genero = 7;
+}
+
+// ===========================
+// === Servicio de canciones ===
+// ===========================
+
+service SongService {
+  rpc ListGenres(Empty) returns (ListGenresResponse);
+  rpc ListSongsByGenre(GenreRequest) returns (ListSongsResponse);
+  rpc GetSongDetails(SongRequest) returns (CancionDTO);
+}
+
+message Empty {}
+
+message ListGenresResponse {
+  repeated GeneroDTO generos = 1;
+}
+
+message GenreRequest {
+  int32 genero_id = 1;
+}
+
+message ListSongsResponse {
+  repeated CancionDTO canciones = 1;
+}
+
+message SongRequest {
+  int32 cancion_id = 1;
+}
+
+// ===========================
+// === Servicio de streaming ===
+// ===========================
+
+service StreamingService {
+  rpc StreamSongAudio(SongRequest) returns (stream AudioChunk);
+}
+
+message AudioChunk {
+  bytes data = 1;
+}
